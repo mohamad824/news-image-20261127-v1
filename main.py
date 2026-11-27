@@ -26,6 +26,25 @@ SAGE = (223, 232, 221)
 SAGE_D = (168, 196, 172)
 BURG = (122, 31, 43)
 BURG_L = (150, 48, 60)
+# ---- improvement pass (colour system): one accent per category, used
+# consistently in kicker chips, headlines, stat numbers, timeline times
+# and map pins. Greens stay dominant; accents are the supporting cast.
+SLATE = (43, 74, 122)      # markets / economy
+TEAL = (14, 95, 92)        # other (disaster, trial, trade, election-adjacent)
+AMBER = (199, 125, 10)     # energy (bright, decoration only)
+AMBER_D = (158, 98, 8)     # energy (dark enough for text / pins / chips)
+OCEAN = (213, 232, 236)    # map ocean wash
+LANDG = (110, 168, 132)    # map land dots, soft emerald
+GRIDLN = (178, 198, 200)   # map dotted lat/lon grid
+TINT_GREEN = (226, 238, 228)
+TINT_SLATE = (221, 231, 241)
+TINT_BURG = (241, 223, 225)
+TINT_AMBER = (248, 236, 206)
+TINT_TEAL = (220, 237, 235)
+# category -> display colour (text / chip / pin fill)
+CAT_COL = {"POL": GREEN, "MKT": SLATE, "WAR": BURG, "NRG": AMBER_D, "OTH": TEAL}
+CAT_TINT = {"POL": TINT_GREEN, "MKT": TINT_SLATE, "WAR": TINT_BURG,
+            "NRG": TINT_AMBER, "OTH": TINT_TEAL}
 CREAM = (246, 244, 236)
 INK = (26, 28, 26)
 MUT = (92, 94, 84)
@@ -279,27 +298,27 @@ def draw_lines(cv, atlas, x, y, size, lines, color, lh):
 
 # ---------- content ----------
 STATS = [
-    ("$96.19", "BRENT CRUDE", "01:40 GMT -0.39% · SETTLE $96.57"),
-    ("€45bn", "UKRAINE LOAN", "BACKED BY 24 · NOT APPROVED"),
-    ("2.9%", "TOKYO CORE CPI", "NOV, HIGHEST SINCE JULY 2025"),
-    ("57,747", "NIKKEI 225", "FRI, +0.43%"),
-    ("7", "KILLED IN GAZA STRIKES", "INCL. DEPUTY MINISTER"),
-    ("24", "STATES BACK UKRAINE LOAN", "BULGARIA: NON-MILITARY ONLY"),
+    ("$96.19", "BRENT CRUDE", "01:40 GMT -0.39% · SETTLE $96.57", AMBER_D),
+    ("€45bn", "UKRAINE LOAN", "BACKED BY 24 · NOT APPROVED", GREEN),
+    ("2.9%", "TOKYO CORE CPI", "NOV, HIGHEST SINCE JULY 2025", SLATE),
+    ("57,747", "NIKKEI 225", "FRI, +0.43%", SLATE),
+    ("7", "KILLED IN GAZA STRIKES", "INCL. DEPUTY MINISTER", BURG),
+    ("24", "STATES BACK UKRAINE LOAN", "BULGARIA: NON-MILITARY ONLY", GREEN),
 ]
 
 TIMELINE = [
-    ("22:00 UTC 26 NOV", "Brent settles $96.57 (+$1.96), strongest since 6 Nov."),
-    ("~23:00 UTC 26 NOV", "EU summit ends early after 12h; no deal, day 2 off."),
-    ("23:30 UTC 26 NOV", "Tokyo core CPI 2.9% for Nov, highest since Jul 2025."),
-    ("00:00 UTC 27 NOV", "Asia opens higher; MSCI Asia Pacific +0.6%, day two."),
-    ("00:17 UTC 27 NOV", "Israeli drone strike kills 3 Palestinians in Gaza City."),
-    ("01:40 UTC 27 NOV", "Brent $96.19 in Friday trading, near the month's high."),
+    ("22:00 UTC 26 NOV", "Brent settles $96.57 (+$1.96), strongest since 6 Nov.", AMBER_D),
+    ("~23:00 UTC 26 NOV", "EU summit ends early after 12h; no deal, day 2 off.", GREEN),
+    ("23:30 UTC 26 NOV", "Tokyo core CPI 2.9% for Nov, highest since Jul 2025.", SLATE),
+    ("00:00 UTC 27 NOV", "Asia opens higher; MSCI Asia Pacific +0.6%, day two.", SLATE),
+    ("00:17 UTC 27 NOV", "Israeli drone strike kills 3 Palestinians in Gaza City.", BURG),
+    ("01:40 UTC 27 NOV", "Brent $96.19 in Friday trading, near the month's high.", AMBER_D),
 ]
 
 SUBDECK = [
-    "EU summit ends early with no deal — day two cancelled",
-    "Brent holds near $96 after Thursday's $96.57 settle",
-    "Gaza strikes kill 7, including deputy minister",
+    ("EU summit ends early with no deal — day two cancelled", GREEN),
+    ("Brent holds near $96 after Thursday's $96.57 settle", AMBER_D),
+    ("Gaza strikes kill 7, including deputy minister", BURG),
 ]
 
 LEADS = [
@@ -310,6 +329,7 @@ LEADS = [
         "source": "Sources: Euronews, Reuters",
         "tag": "CONFIRMED",
         "art": "summit",
+        "cat": "POL",
     },
     {
         "kicker": "GULF · OIL",
@@ -318,6 +338,7 @@ LEADS = [
         "source": "Source: Reuters",
         "tag": "REPORTED",
         "art": "oil",
+        "cat": "NRG",
     },
     {
         "kicker": "GAZA · WAR",
@@ -326,40 +347,41 @@ LEADS = [
         "source": "Sources: wire summaries",
         "tag": "REPORTED",
         "art": "gaza",
+        "cat": "WAR",
     },
 ]
 
 GRID = [
     ("SEOUL / TOKYO · MARKETS", "Asia extends rebound for a second day",
      "MSCI Asia Pacific +0.6%; Nikkei +0.43% to 57,747; Topix +0.85%; Kospi +0.67%; ASX +0.32%.",
-     "Reuters", "CONFIRMED", "nikkei"),
+     "Reuters", "CONFIRMED", "nikkei", "MKT"),
     ("TOKYO · ECONOMY", "Tokyo core CPI 2.9%, highest since July 2025",
      "Tokyo prices ex fresh food +2.9% y/y in Nov (from 2.6%), below 3.0% expected; core-core +2.5%.",
-     "Ministry of Internal Affairs", "CONFIRMED", "cpi"),
+     "Ministry of Internal Affairs", "CONFIRMED", "cpi", "MKT"),
     ("KYIV · WAR", "Ukraine's deep strikes and Russia's answer",
      "Announced Wed 25 Nov: five warplanes damaged — three MiG-31s and two Su-34s — at Savasleyka base. NOT verified.",
-     "Al Jazeera", "REPORTED", "jet"),
+     "Al Jazeera", "REPORTED", "jet", "WAR"),
     ("NEW YORK · MARKETS", "Black Friday as Wall Street reopens",
      "US markets reopen Fri for a shortened session; S&P/Nasdaq futures +1%. November discounts larger than last year.",
-     "Reuters", "CONFIRMED", "bag"),
+     "Reuters", "CONFIRMED", "bag", "MKT"),
     ("GOLD · MARKETS", "Gold steadies near $3,561 after Wednesday's plunge",
      "Gold ~$3,561 Fri morning, steady after Wed's crash below $3,500 (low $3,426.53). Silver ~$41.32; Bitcoin ~$60,600.",
-     "FXStreet", "CONFIRMED", "gold"),
+     "FXStreet", "CONFIRMED", "gold", "NRG"),
     ("MANILA · VOLCANO", "Mayon stays at Alert Level 3; 1,400+ in shelters",
      "Mayon (Albay) at Alert Level 3 per PHIVOLCS; 1,400+ evacuated 1–2 Nov remain in shelters; six-km zone enforced.",
-     "NDRRMC", "CONFIRMED", "volcano"),
+     "NDRRMC", "CONFIRMED", "volcano", "OTH"),
     ("HANOI · TRADE", "Vietnam rushes to close US trade deal as 35% tariff looms",
      "Vietnam hurries to close a US deal as the proposed 35% USTR tariff (25 Nov) threatens clothing and footwear exports.",
-     "Wire summaries", "CONFIRMED", "trade"),
+     "Wire summaries", "CONFIRMED", "trade", "OTH"),
     ("BELGRADE · ELECTION", "Serbia sets presidential election for 27 December",
      "Serbia declared a presidential election for 27 December after students won the parliamentary elections.",
-     "Wire summary", "REPORTED", "ballot"),
+     "Wire summary", "REPORTED", "ballot", "POL"),
     ("BAGHDAD · TRIAL", "Iraq sentences 8 French IS militants to life",
      "An Iraqi court sentenced eight French nationals to life for joining the Islamic State group; trials continue.",
-     "Wire summary", "REPORTED", "court"),
+     "Wire summary", "REPORTED", "court", "OTH"),
     ("BANGKOK · ACCIDENT", "Thai oil refinery blast injures 7, four seriously",
      "A blast at a Thai oil refinery injured seven people, four seriously.",
-     "Wire summary", "REPORTED", "factory"),
+     "Wire summary", "REPORTED", "factory", "NRG"),
 ]
 
 ALSO = [
@@ -407,6 +429,12 @@ PINS = [
     ("Bangkok", 13.76, 100.50),
 ]
 
+# pin category per PINS entry, in the same order — colours match the
+# kicker-chip categories (POL politics, NRG energy, MKT markets,
+# WAR war, OTH other). Lat/lon values above are NOT touched.
+PIN_CAT = ["POL", "NRG", "NRG", "NRG", "MKT", "MKT", "MKT", "MKT",
+           "WAR", "WAR", "OTH", "OTH", "NRG"]
+
 # coarse continent polygons (lon, lat) — land mask for the dotted map
 LAND = [
     [(-168, 66), (-165, 60), (-158, 58), (-152, 60), (-140, 60), (-135, 58), (-130, 54), (-125, 49), (-124, 42), (-120, 34), (-114, 29), (-110, 24), (-105, 20), (-97, 16), (-94, 17), (-90, 14), (-86, 12), (-83, 9), (-80, 8), (-79, 9), (-82, 13), (-84, 16), (-87, 21), (-90, 21), (-91, 19), (-97, 26), (-93, 30), (-89, 30), (-84, 30), (-81, 25), (-80, 32), (-76, 35), (-75, 39), (-74, 40), (-70, 42), (-68, 44), (-65, 44), (-60, 47), (-55, 52), (-60, 55), (-65, 60), (-68, 58), (-78, 62), (-85, 66), (-92, 66), (-95, 69), (-110, 68), (-125, 70), (-140, 70), (-155, 71), (-165, 68)],
@@ -446,25 +474,39 @@ def on_land(lon, lat):
 
 # ---------- illustrations ----------
 def art_summit(cv, atlas, x, y, w, h):
-    cv.rect(x, y, w, h, (232, 240, 228))
-    # council table
-    cv.rect(x + 8, y + h - 14, w - 16, 8, (122, 31, 43))
-    cv.rect(x + 8, y + h - 16, w - 16, 2, BRASS)
-    # 27 chairs / flags along the table
+    # Long council table, read as a summit table — NOT bars.
+    # Nine flag poles behind the table, chairs seated behind it, a
+    # wooden tabletop with legs, and the cancelled DAY 2 sign standing
+    # on the table at the right.
+    cv.rect(x, y, w, h, TINT_GREEN)
+    cv.rect(x, y + h - 3, w, 3, (203, 196, 178))  # floor
+    # flag poles + small coloured flags (varied heights, thin poles)
+    flag_cols = [SLATE, BURG, AMBER, TEAL, GREEN, BURG, SLATE, AMBER, TEAL]
     for i in range(9):
-        cx = x + 16 + i * ((w - 32) // 9)
-        cv.rect(cx, y + h - 26, 8, 10, GREEN)
-        cv.rect(cx, y + h - 28, 8, 2, BRASS)
-    # DAY 2 sign, cancelled
-    sx, sy = x + w - 82, y + 4
-    cv.rect(sx, sy, 74, 18, WHITE)
-    cv.frame(sx, sy, 74, 18, BURG, 1)
-    atlas.draw(cv, sx + 6, sy + 13, 10, "DAY 2", BURG)
-    cv.line(sx + 2, sy + 16, sx + 72, sy + 2, RED, 2)
+        px = x + 18 + i * ((w - 36) // 9)
+        top = y + 3 + (i % 3) * 2
+        cv.vline(px, top, (y + 15) - top, (90, 90, 86), 1)
+        cv.rect(px + 1, top, 8, 5, flag_cols[i])
+    # chairs seated behind the table
+    for i in range(9):
+        cx = x + 14 + i * ((w - 36) // 9)
+        cv.rect(cx, y + 16, 9, 7, GREEN_M)
+        cv.rect(cx + 1, y + 14, 7, 2, GREEN_D)
+    # wooden tabletop with brass edge + legs
+    cv.rect(x + 6, y + 23, w - 12, 5, (138, 106, 59))
+    cv.hline(x + 6, y + 23, w - 12, BRASS_L, 1)
+    cv.rect(x + 12, y + 28, 4, h - 28 - 3, (110, 84, 46))
+    cv.rect(x + w - 16, y + 28, 4, h - 28 - 3, (110, 84, 46))
+    # DAY 2 sign standing on the table, cancelled with a red slash
+    sx, sy = x + w - 66, y + 5
+    cv.rect(sx, sy, 56, 15, WHITE)
+    cv.frame(sx, sy, 56, 15, BURG, 1)
+    atlas.draw(cv, sx + 5, sy + 11, 9, "DAY 2", BURG)
+    cv.line(sx + 2, sy + 13, sx + 54, sy + 2, RED, 2)
 
 
 def art_oil(cv, x, y, w, h):
-    cv.rect(x, y, w, h, (232, 240, 228))
+    cv.rect(x, y, w, h, TINT_AMBER)
     # derrick
     bx, by = x + 12, y + h - 4
     cv.line(bx, by, bx + 9, y + 6, GREEN, 3)
@@ -481,7 +523,7 @@ def art_oil(cv, x, y, w, h):
 
 
 def art_gaza(cv, x, y, w, h):
-    cv.rect(x, y, w, h, (232, 240, 228))
+    cv.rect(x, y, w, h, TINT_BURG)
     # skyline silhouette
     base = y + h - 6
     for bx, bw, bh in [(10, 18, 20), (32, 14, 30), (50, 20, 16), (74, 12, 26),
@@ -500,7 +542,11 @@ def art_gaza(cv, x, y, w, h):
 
 
 def art_icon(cv, kind, x, y, w, h):
-    cv.rect(x, y, w, h, SAGE)
+    tint = {"nikkei": TINT_SLATE, "cpi": TINT_SLATE, "jet": TINT_BURG,
+            "bag": TINT_SLATE, "gold": TINT_AMBER, "volcano": TINT_TEAL,
+            "trade": TINT_TEAL, "ballot": TINT_GREEN, "court": TINT_TEAL,
+            "factory": TINT_AMBER}[kind]
+    cv.rect(x, y, w, h, tint)
     mid = y + h // 2
     if kind == "nikkei":
         for i, bh in enumerate([5, 8, 11, 14]):
@@ -559,15 +605,23 @@ def tag(cv, atlas, x, y, text):
     return w
 
 
-def section_header(cv, atlas, x, y, w, text):
-    atlas.draw(cv, x, y + 11, 12, text, GREEN)
+def kicker_chip(cv, atlas, x, y, text, color, size=8):
+    """Filled category chip, white bold text. Returns chip width."""
+    w = atlas.width(size, text) + 10
+    cv.rect(x, y, w, size + 4, color)
+    atlas.draw(cv, x + 5, y + size + 2, size, text, WHITE)
+    return w
+
+
+def section_header(cv, atlas, x, y, w, text, color=GREEN, rule=None):
+    atlas.draw(cv, x, y + 11, 12, text, color)
     tw = atlas.width(12, text)
-    cv.hline(x + tw + 10, y + 6, w - tw - 10, BRASS, 2)
+    cv.hline(x + tw + 10, y + 6, w - tw - 10, rule or color, 2)
 
 
 # ---------- map ----------
 def draw_map(cv, atlas, x, y, w, h):
-    cv.rect(x, y, w, h, (238, 240, 232))
+    cv.rect(x, y, w, h, OCEAN)
     cv.frame(x, y, w, h, GREEN, 1)
     lon0, lon1, lat0, lat1 = -180.0, 180.0, 78.0, -56.0
 
@@ -576,6 +630,19 @@ def draw_map(cv, atlas, x, y, w, h):
         py = y + 4 + (lat0 - lat) / (lat0 - lat1) * (h - 8)
         return px, py
 
+    # dotted lat/lon grid, light tone, every 30 degrees
+    for glon in range(-150, 181, 30):
+        gx, _ = proj(glon, 0)
+        yy = y + 6
+        while yy < y + h - 4:
+            cv.circle(int(gx), yy, 1, GRIDLN)
+            yy += 6
+    for glat in range(-30, 61, 30):
+        _, gy = proj(0, glat)
+        xx = x + 6
+        while xx < x + w - 4:
+            cv.circle(xx, int(gy), 1, GRIDLN)
+            xx += 6
     step = 5
     yy = y + 6
     while yy < y + h - 4:
@@ -584,14 +651,20 @@ def draw_map(cv, atlas, x, y, w, h):
             lon = lon0 + (xx - x - 4) / (w - 8) * (lon1 - lon0)
             lat = lat0 - (yy - y - 4) / (h - 8) * (lat0 - lat1)
             if on_land(lon, lat):
-                cv.circle(int(xx), int(yy), 1, SAGE_D)
+                cv.circle(int(xx), int(yy), 1, LANDG)
             xx += step
         yy += step
+    # Two passes: all pin fills first, then all numbers on top, so no
+    # number is ever painted over by a later pin's fill (the Gulf pins
+    # sit only a few pixels apart at this scale). Positions unchanged.
     for i, (name, lat, lon) in enumerate(PINS, 1):
         px, py = proj(lon, lat)
         px, py = int(px), int(py)
-        cv.circle(px, py, 7, BURG)
+        cv.circle(px, py, 7, CAT_COL[PIN_CAT[i - 1]])
         cv.circle(px, py, 7, WHITE, fill=False)
+    for i, (name, lat, lon) in enumerate(PINS, 1):
+        px, py = proj(lon, lat)
+        px, py = int(px), int(py)
         num = str(i)
         nw = atlas.width(8, num)
         atlas.draw(cv, px - nw // 2, py + 3, 8, num, WHITE)
@@ -617,21 +690,21 @@ def build():
     ed = "MID-DAY EDITION · CUT-OFF ~02:30 UTC"
     atlas.draw(cv, R - atlas.width(11, ed), 50, 11, ed, BRASS_L)
 
-    # 3. sub-deck: 3 top headlines
+    # 3. sub-deck: 3 top headlines, square + headline in story colour
     y = 68
-    for s in SUBDECK:
-        cv.rect(X, y + 3, 7, 7, BURG)
-        atlas.draw(cv, X + 13, y + 12, 13, s, GREEN)
+    for s, col in SUBDECK:
+        cv.rect(X, y + 3, 7, 7, col)
+        atlas.draw(cv, X + 13, y + 12, 13, s, col)
         y += 14
     cv.hline(X, 112, R - X, BRASS, 1)
 
-    # 4. stats strip
+    # 4. stats strip — big number + label in the stat's category colour
     y = 116
     cw = (R - X) // 6
-    for i, (num, lab, sub) in enumerate(STATS):
+    for i, (num, lab, sub, col) in enumerate(STATS):
         cx = X + i * cw
-        atlas.draw(cv, cx + 4, y + 16, 20, num, GREEN)
-        atlas.draw(cv, cx + 4, y + 27, 9, lab, BURG)
+        atlas.draw(cv, cx + 4, y + 16, 20, num, col)
+        atlas.draw(cv, cx + 4, y + 27, 9, lab, col)
         for j, ln in enumerate(wrap(atlas, 8, sub, cw - 10)):
             atlas.draw(cv, cx + 4, y + 36 + j * 9, 8, ln, MUT)
         if i:
@@ -643,22 +716,24 @@ def build():
     cv.frame(X, 158, R - X, 44, GREEN_M, 1)
     atlas.draw(cv, X + 6, 168, 9, "THE DAY IN UTC — OVERNIGHT TO 02:30 UTC", GREEN)
     tw = (R - X) // 6
-    for i, (t, txt) in enumerate(TIMELINE):
+    for i, (t, txt, col) in enumerate(TIMELINE):
         cx = X + i * tw
-        atlas.draw(cv, cx + 6, 178, 9, t, BURG)
+        atlas.draw(cv, cx + 6, 178, 9, t, col)
         lines = wrap(atlas, 9, txt, tw - 12)[:2]
         draw_lines(cv, atlas, cx + 6, 180, 9, lines, INK, 10)
         if i:
             cv.vline(cx, 161, 38, (190, 200, 188), 1)
 
-    # 6. leads
+    # 6. leads — category chip, coloured headline, coloured top bar
     section_header(cv, atlas, X, 208, R - X, "TOP STORIES")
     lw = (R - X - 20) // 3
     ly, lh = 224, 185
     for i, lead in enumerate(LEADS):
         lx = X + i * (lw + 10)
+        col = CAT_COL[lead["cat"]]
         cv.rect(lx, ly, lw, lh, CARD)
         cv.frame(lx, ly, lw, lh, GREEN, 1)
+        cv.rect(lx + 1, ly + 1, lw - 2, 3, col)
         if lead["art"] == "summit":
             art_summit(cv, atlas, lx + 6, ly + 6, lw - 12, 36)
         elif lead["art"] == "oil":
@@ -666,36 +741,38 @@ def build():
         else:
             art_gaza(cv, lx + 6, ly + 6, lw - 12, 36)
         ty = ly + 48
-        atlas.draw(cv, lx + 8, ty + 9, 9, lead["kicker"], BURG)
+        kicker_chip(cv, atlas, lx + 8, ty, lead["kicker"], col, size=9)
         twd = atlas.width(8, lead["tag"]) + 8
         tag(cv, atlas, lx + lw - twd - 8, ty, lead["tag"])
-        ty += 12
+        ty += 13
         hl = wrap(atlas, 15, lead["headline"], lw - 16)[:2]
-        ty = draw_lines(cv, atlas, lx + 8, ty, 15, hl, GREEN, 17)
+        ty = draw_lines(cv, atlas, lx + 8, ty, 15, hl, col, 17)
         ty += 3
         bl = wrap(atlas, 11, lead["body"], lw - 16)[:6]
         ty = draw_lines(cv, atlas, lx + 8, ty, 11, bl, INK, 12)
         atlas.draw(cv, lx + 8, ly + lh - 11, 8, lead["source"], MUT)
 
-    # 7. grid
-    section_header(cv, atlas, X, 415, R - X, "MORE TOP STORIES")
+    # 7. grid — category chip, coloured headline, coloured top bar
+    section_header(cv, atlas, X, 415, R - X, "MORE TOP STORIES", color=SLATE)
     gw = (R - X - 32) // 5
     gh = 104
     for r in range(2):
         for c in range(5):
-            k, headline, body, src, tg, kind = GRID[r * 5 + c]
+            k, headline, body, src, tg, kind, cat = GRID[r * 5 + c]
+            col = CAT_COL[cat]
             gx = X + c * (gw + 8)
             gy = 431 + r * (gh + 3)
             cv.rect(gx, gy, gw, gh, CARD)
             cv.frame(gx, gy, gw, gh, GREEN_M, 1)
+            cv.rect(gx + 1, gy + 1, gw - 2, 3, col)
             art_icon(cv, kind, gx + 5, gy + 4, gw - 10, 16)
-            yy = gy + 24
-            atlas.draw(cv, gx + 6, yy + 8, 8, k, BURG)
+            yy = gy + 22
+            kicker_chip(cv, atlas, gx + 6, yy, k, col)
             twd = atlas.width(8, tg) + 8
             tag(cv, atlas, gx + gw - twd - 6, yy, tg)
-            yy += 11
+            yy += 12
             hl = wrap(atlas, 11, headline, gw - 12)[:2]
-            yy = draw_lines(cv, atlas, gx + 6, yy, 11, hl, BURG_L, 12)
+            yy = draw_lines(cv, atlas, gx + 6, yy, 11, hl, col, 12)
             yy += 2
             bl = wrap(atlas, 9, body, gw - 12)[:3]
             yy = draw_lines(cv, atlas, gx + 6, yy, 9, bl, INK, 10)
@@ -703,7 +780,7 @@ def build():
 
     # 8. also-in + map
     section_header(cv, atlas, X, 648, 592, "ALSO IN — 23 MORE STORIES")
-    section_header(cv, atlas, 628, 648, 380, "WHERE IT HAPPENED")
+    section_header(cv, atlas, 628, 648, 380, "WHERE IT HAPPENED", color=TEAL)
     ay = 666
     colw = 292
     for col in range(2):
@@ -717,7 +794,7 @@ def build():
             draw_lines(cv, atlas, cx + 20, yy, 9, lines, INK, 10)
             yy += 20
     draw_map(cv, atlas, 628, 666, 380, 140)
-    # map legend
+    # map legend + pin colour key (colours match the kicker chips)
     ly = 812
     atlas.draw(cv, 628, ly + 9, 9, "PINS — NUMBERED ON THE MAP", GREEN)
     ly += 13
@@ -727,7 +804,15 @@ def build():
         yy = ly
         for i, (name, la, lo) in enumerate(part, 1 + col * 7):
             atlas.draw(cv, cx, yy + 8, 9, "%d. %s" % (i, name), INK)
-            yy += 11
+            yy += 10
+    key_y = ly + 70
+    kx = 628
+    for col, lab in ((GREEN, "Politics"), (AMBER_D, "Energy"),
+                     (SLATE, "Markets"), (BURG, "War"), (TEAL, "Other")):
+        cv.circle(kx + 4, key_y + 4, 4, col)
+        kx += 11
+        kx = atlas.draw(cv, kx, key_y + 8, 8, lab, INK)
+        kx += 10
 
     # 9. DATE CHECK
     dy = 910
